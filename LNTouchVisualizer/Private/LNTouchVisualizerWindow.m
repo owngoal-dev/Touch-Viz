@@ -62,6 +62,14 @@ __attribute__((visibility("hidden")))
                      rippleConfig:nil];
 }
 
+- (instancetype)initWithWindowScene:(UIWindowScene *)windowScene {
+    self = [self initWithFrame:windowScene.coordinateSpace.bounds];
+    if (self) {
+        self.windowScene = windowScene;
+    }
+    return self;
+}
+
 - (instancetype)initWithFrame:(CGRect)frame
     touchVisualizationEnabled:(BOOL)touchVisualizationEnabled
              quickPathEnabled:(BOOL)quickPathEnabled

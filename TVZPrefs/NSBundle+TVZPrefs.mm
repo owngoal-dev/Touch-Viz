@@ -5,7 +5,7 @@
 #import <Foundation/NSUUID.h>
 #import <HBLog.h>
 
-#import <libroot.h>
+#import <libroot/libroot.h>
 
 @implementation NSBundle (TouchViz)
 

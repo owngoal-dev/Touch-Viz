@@ -1,6 +1,6 @@
 Package: com.82flex.touchvis
 Name: Touch-Viz
-Version: 4.2
+Version: 4.3
 Architecture: iphoneos-arm
 Description: Display your touch interactions!
 Maintainer: Lessica <82flex@gmail.com>

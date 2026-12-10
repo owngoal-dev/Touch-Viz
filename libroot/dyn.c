@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <libroot.h>
+#include <libroot/libroot.h>
 
 #if THEOS_PACKAGE_SCHEME_ROOTHIDE
 #include <roothide.h>
@@ -20,14 +20,21 @@ static char *(*dyn_rootfspath)(const char *path, char *resolvedPath) = NULL;
 
 #if TARGET_OS_SIMULATOR
 
+// The data directory of the simulator this process runs in.
+static const char *libroot_simulator_data_root(void)
+{
+	const char *root = getenv("SIMULATOR_SHARED_RESOURCES_DIRECTORY");
+	return root ? root : "";
+}
+
 static const char *libroot_get_root_prefix_fallback(void)
 {
-	return IPHONE_SIMULATOR_ROOT;
+	return libroot_simulator_data_root();
 }
 
 static const char *libroot_get_jbroot_prefix_fallback(void)
 {
-	return IPHONE_SIMULATOR_ROOT;
+	return libroot_simulator_data_root();
 }
 
 #else
