@@ -1,5 +1,6 @@
 .cache/
 .theos/
+.simulator/
 .DS_Store
 packages/
 compile_commands.json

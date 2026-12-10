@@ -140,6 +140,10 @@ static BOOL IsEnabled(void) {
     return YES;
 }
 
+static BOOL IsApplicationScene(UIWindowScene *scene) {
+    return [scene.session.role isEqualToString:UIWindowSceneSessionRoleApplication];
+}
+
 static BOOL ShouldKeepSystemGestureTouchStreamSending(void) {
     return IsEnabled() || [_gWindow hasAnyTouch];
 }
@@ -410,6 +414,15 @@ static NSString *BlockSig(id blockObj)
 
 %new
 - (void)touchviz_reload {
+    if (_gWindowScene != self) {
+        // SpringBoard also owns the Dynamic Island scenes, and their windows become visible too.
+        // Touches are drawn in one scene only: SpringBoard's own, once it has shown a window.
+        if (IsApplicationScene(_gWindowScene) && !IsApplicationScene(self)) {
+            return;
+        }
+        _gWindowScene.touchVisualizerEnabled = NO;
+    }
+
     _gWindowScene = self;
     _gWindow = self.touchVisualizerWindow;
     _gTouchConfig = _gWindow.touchContactConfig;

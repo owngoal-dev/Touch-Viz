@@ -1,10 +1,11 @@
-export PACKAGE_VERSION := 4.2
+export PACKAGE_VERSION := 4.3
 
 ifeq ($(THEOS_DEVICE_SIMULATOR),1)
 ARCHS := arm64 x86_64
 TARGET := simulator:clang:latest:15.0
 FWK_DIR := Frameworks/_Simulator
-IPHONE_SIMULATOR_ROOT := $(shell devkit/sim-root.sh)
+# Ad-hoc signatures are enough for the simulator and need no developer identity.
+export TARGET_CODESIGN_FLAGS := --sign -
 else
 ARCHS := arm64 arm64e
 TARGET := iphone:clang:latest:15.0
@@ -43,17 +44,14 @@ TouchViz_CFLAGS += -ILNTouchVisualizer
 TouchViz_CFLAGS += -ILNTouchVisualizer/Private
 TouchViz_CFLAGS += -DPACKAGE_VERSION=\"$(PACKAGE_VERSION)\"
 
-ifeq ($(THEOS_DEVICE_SIMULATOR),1)
-TouchViz_CFLAGS += -DIPHONE_SIMULATOR_ROOT=\"$(IPHONE_SIMULATOR_ROOT)\"
-endif
-
 TouchViz_CCFLAGS += -Wno-unused-variable
 TouchViz_CCFLAGS += -Wno-unused-function
 
 TouchViz_LDFLAGS += -F$(FWK_DIR)
 
+# RevealServer is looked up next to the tweak (devkit/sim-install.sh) or in the shared Simject directory.
 ifeq ($(THEOS_DEVICE_SIMULATOR),1)
-TouchViz_LDFLAGS += -rpath /opt/simject
+TouchViz_LDFLAGS += -rpath @loader_path -rpath /opt/simject
 endif
 
 TouchViz_SWIFT_BRIDGING_HEADER += TouchViz-Bridging-Header.h
@@ -69,6 +67,8 @@ export DEBUG
 before-all::
 	devkit/standardize-entitlements.sh
 
-export THEOS_OBJ_DIR
-after-all::
-	@devkit/sim-install.sh
+ifeq ($(THEOS_DEVICE_SIMULATOR),1)
+.PHONY: sim-install
+sim-install: all
+	devkit/sim-install.sh "$(THEOS_OBJ_DIR)"
+endif
